@@ -1,0 +1,28 @@
+# Backend Deployment + ClusterIP Service + HPA
+# Deploys your Node.js/Express/Socket.IO backend with:
+
+# envFrom loading both chatapp-backend-config and chatapp-backend-secret.
+
+# livenessProbe on /health and readinessProbe on /ready.
+
+# terminationGracePeriodSeconds: 30 so your process.on("SIGTERM", ...) handler in src/index.js has time to drain WebSocket and MongoDB connections cleanly.
+
+# ClusterIP Service exposing named port http (5001) for Ingress and Prometheus ServiceMonitor.
+
+# HorizontalPodAutoscaler (autoscaling/v2) scaling between 2 and 6 replicas at 60% CPU utilization.
+apiVersion: v1
+kind: Service
+metadata:
+  name: chatapp-backend-service
+  namespace: chatapp
+  labels:
+    app: chatapp-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: chatapp-backend
+  ports:
+    - name: http
+      protocol: TCP
+      port: 5001
+      targetPort: http

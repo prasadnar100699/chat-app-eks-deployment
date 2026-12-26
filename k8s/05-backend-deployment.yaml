@@ -1,0 +1,78 @@
+# Backend Deployment + ClusterIP Service + HPA
+# Deploys your Node.js/Express/Socket.IO backend with:
+
+# envFrom loading both chatapp-backend-config and chatapp-backend-secret.
+
+# livenessProbe on /health and readinessProbe on /ready.
+
+# terminationGracePeriodSeconds: 30 so your process.on("SIGTERM", ...) handler in src/index.js has time to drain WebSocket and MongoDB connections cleanly.
+
+# ClusterIP Service exposing named port http (5001) for Ingress and Prometheus ServiceMonitor.
+
+# HorizontalPodAutoscaler (autoscaling/v2) scaling between 2 and 6 replicas at 60% CPU utilization.
+
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chatapp-backend
+  namespace: chatapp
+  labels:
+    app: chatapp-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chatapp-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0 # Ensures zero downtime during rolling updates
+  template:
+    metadata:
+      labels:
+        app: chatapp-backend
+    spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: backend
+          # Replace with your Docker Hub or Amazon ECR image URI (e.g., <account>.dkr.ecr.<region>.amazonaws.com/chatapp-backend:v1)
+          image: chatapp-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5001
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: chatapp-backend-config
+            - secretRef:
+                name: chatapp-backend-secret
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3

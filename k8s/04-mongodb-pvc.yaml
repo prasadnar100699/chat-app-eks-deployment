@@ -1,0 +1,15 @@
+# MongoDB PVC (persistent database)
+# Provides persistent database storage using a PersistentVolumeClaim (ReadWriteOnce) so user accounts and chat messages survive Pod restarts. (On EKS, uncomment storageClassName: gp3 if you create a gp3 StorageClass).
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongodb-pvc
+  namespace: chatapp
+spec:
+  accessModes:
+    - ReadWriteOnce
+  # storageClassName: gp3 # Uncomment on AWS EKS once AWS EBS CSI Driver + gp3 StorageClass are installed
+  resources:
+    requests:
+      storage: 5Gi

@@ -1,0 +1,19 @@
+ # MongoDB Service (persistent database)
+# Provides persistent database storage using a PersistentVolumeClaim (ReadWriteOnce) so user accounts and chat messages survive Pod restarts. (On EKS, uncomment storageClassName: gp3 if you create a gp3 StorageClass).
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb-service
+  namespace: chatapp
+  labels:
+    app: mongodb
+spec:
+  type: ClusterIP
+  selector:
+    app: mongodb
+  ports:
+    - name: mongodb
+      protocol: TCP
+      port: 27017
+      targetPort: 27017

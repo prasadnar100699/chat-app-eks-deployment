@@ -1,0 +1,42 @@
+# Redis Deployment + Service (required by @socket.io/redis-adapter)
+# Your backend/src/lib/socket.js requires REDIS_URL when NODE_ENV=production so Socket.IO rooms and online user lists synchronize across multiple backend Pod replicas.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: chatapp
+  labels:
+    app: redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.4-alpine
+          ports:
+            - name: redis
+              containerPort: 6379
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 10
+            periodSeconds: 10

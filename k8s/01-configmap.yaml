@@ -1,0 +1,18 @@
+# Non-sensitive env vars (CORS, NODE_ENV, PORT, REDIS_URL)
+# Injects all non-sensitive configuration variables expected by backend/src/index.js, backend/src/lib/deployment-config.js, and backend/src/lib/socket.js.
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chatapp-backend-config
+  namespace: chatapp
+data:
+  PORT: "5001"
+  NODE_ENV: "production"
+  SERVICE_NAME: "chatapp-backend"
+  # Update with your frontend URL or EKS ALB DNS name (comma-separated if multiple)
+  CORS_ORIGIN: "http://localhost:5173,http://chatapp.local"
+  # Set to "false" while testing over plain HTTP on Kind/ALB without TLS; "true" once HTTPS is configured
+  COOKIE_SECURE: "false"
+  # Points to the internal Kubernetes DNS name of the Redis Service (03-redis.yaml)
+  REDIS_URL: "redis://redis-service:6379"

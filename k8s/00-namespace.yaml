@@ -1,0 +1,9 @@
+# Isolates all app resources into 'chatapp' namespace
+# Creates an isolated logical boundary (chatapp) so your application workloads stay separated from kube-system or monitoring.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chatapp
+  labels:
+    app.kubernetes.io/part-of: chatapp
+    environment: production
