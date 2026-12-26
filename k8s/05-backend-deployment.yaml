@@ -42,8 +42,8 @@ spec:
       containers:
         - name: backend
           # Replace with your Docker Hub or Amazon ECR image URI (e.g., <account>.dkr.ecr.<region>.amazonaws.com/chatapp-backend:v1)
-          image: chatapp-backend:latest
-          imagePullPolicy: IfNotPresent
+          image: pn1006/chatapp-backend:v1
+          imagePullPolicy: Always
           ports:
             - name: http
               containerPort: 5001

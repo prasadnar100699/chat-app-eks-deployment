@@ -27,8 +27,8 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: YOUR_DOCKERHUB_USERNAME/chatapp-frontend:v1
-          imagePullPolicy: IfNotPresent
+          image: pn1006/chatapp-frontend:v1
+          imagePullPolicy: Always
 
           ports:
             - name: http
